@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import { AuthenticatedRequest } from '../types';
 import { createVersionedDocument, listUserDocuments } from '../services/document.service';
+import { ingestDocument } from '../services/ingestion.service';
 
 export async function uploadDocument(req: AuthenticatedRequest, res: Response): Promise<void> {
   if (!req.user) {
@@ -21,6 +22,8 @@ export async function uploadDocument(req: AuthenticatedRequest, res: Response): 
       fileSizeBytes: req.file.size,
       buffer: req.file.buffer,
     });
+
+    void ingestDocument(doc.id, req.user.userId);
 
     res.status(201).json({ document: doc });
   } catch (error) {
