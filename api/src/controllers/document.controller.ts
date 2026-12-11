@@ -1,6 +1,6 @@
 import { Response } from 'express';
 import { AuthenticatedRequest } from '../types';
-import { createVersionedDocument, listUserDocuments } from '../services/document.service';
+import { createVersionedDocument, listUserDocuments, deleteUserDocument } from '../services/document.service';
 import { ingestDocument } from '../services/ingestion.service';
 
 export async function uploadDocument(req: AuthenticatedRequest, res: Response): Promise<void> {
@@ -44,5 +44,31 @@ export async function getDocuments(req: AuthenticatedRequest, res: Response): Pr
   } catch (error) {
     console.error('List documents error:', error);
     res.status(500).json({ error: 'Failed to fetch documents' });
+  }
+}
+
+export async function removeDocument(req: AuthenticatedRequest, res: Response): Promise<void> {
+  if (!req.user) {
+    res.status(401).json({ error: 'Unauthorized' });
+    return;
+  }
+
+  const id = req.params.id;
+  if (typeof id !== 'string' || !id) {
+    res.status(400).json({ error: 'Document id is required' });
+    return;
+  }
+
+  try {
+    const deleted = await deleteUserDocument(req.user.userId, id);
+    if (!deleted) {
+      res.status(404).json({ error: 'Document not found' });
+      return;
+    }
+
+    res.status(200).json({ deleted: true, id });
+  } catch (error) {
+    console.error('Delete document error:', error);
+    res.status(500).json({ error: 'Failed to delete document' });
   }
 }

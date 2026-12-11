@@ -27,3 +27,4 @@ export async function createVersionedDocument(input: CreateDocumentInput) {
 }
 
 export const listUserDocuments = documentRepository.listUserDocuments;
+export const deleteUserDocument = documentRepository.deleteUserDocument;

@@ -1,4 +1,8 @@
+import fs from 'fs';
+import path from 'path';
+import { env } from '../config/env';
 import { withTransaction, pool } from '../db/pool';
+
 
 export interface CreateDocumentRecordInput {
   userId: string;
@@ -58,4 +62,27 @@ export async function listUserDocuments(userId: string) {
     [userId]
   );
   return res.rows;
+}
+
+export async function deleteUserDocument(userId: string, documentId: string): Promise<boolean> {
+  const docRes = await pool.query(
+    'SELECT id, storage_key FROM documents WHERE id = $1 AND user_id = $2',
+    [documentId, userId]
+  );
+
+  const doc = docRes.rows[0];
+  if (!doc) return false;
+
+  await pool.query('DELETE FROM documents WHERE id = $1 AND user_id = $2', [
+    documentId,
+    userId,
+  ]);
+
+  const fullPath = path.join(env.storageDir, doc.storage_key);
+  try {
+    await fs.promises.unlink(fullPath);
+  } catch {
+  }
+
+  return true;
 }

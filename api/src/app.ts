@@ -4,6 +4,7 @@ import cors from 'cors';
 // ROUTE IMPORTS
 import authRoutes from './routes/auth.routes';
 import documentRoutes from './routes/document.routes';
+import chatRoutes from './routes/chat.routes';
 
 const app = express();
 
@@ -19,6 +20,7 @@ app.get('/health', (_req: Request, res: Response) => {
 // ROUTES
 app.use('/auth', authRoutes);
 app.use('/documents', documentRoutes);
+app.use('/chat', chatRoutes)
 
 // ERROR HANDLING
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
