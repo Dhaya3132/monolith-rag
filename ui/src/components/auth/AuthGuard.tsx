@@ -1,9 +1,22 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from 'react';
 import { useRouter } from 'next/navigation';
 import { ApiError } from '../../lib/api';
 import { clearToken, fetchCurrentUser, getToken } from '../../lib/auth';
+import type { User } from '../../types/rag';
+
+const AuthUserContext = createContext<User | null>(null);
+
+export function useAuthUser(): User | null {
+  return useContext(AuthUserContext);
+}
 
 interface AuthGuardProps {
   children: ReactNode;
@@ -12,7 +25,7 @@ interface AuthGuardProps {
 export default function AuthGuard({ children }: AuthGuardProps) {
   const router = useRouter();
   const [isChecking, setIsChecking] = useState(true);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
 
@@ -28,9 +41,9 @@ export default function AuthGuard({ children }: AuthGuardProps) {
 
     async function verifySession() {
       try {
-        await fetchCurrentUser();
+        const currentUser = await fetchCurrentUser();
         if (isMounted) {
-          setIsAuthenticated(true);
+          setUser(currentUser);
         }
       } catch (verifyError) {
         if (!isMounted) {
@@ -42,6 +55,7 @@ export default function AuthGuard({ children }: AuthGuardProps) {
           (verifyError.status === 401 || verifyError.status === 404)
         ) {
           clearToken();
+          setUser(null);
           router.replace('/login');
           return;
         }
@@ -68,7 +82,7 @@ export default function AuthGuard({ children }: AuthGuardProps) {
   function retryVerification() {
     setError(null);
     setIsChecking(true);
-    setIsAuthenticated(false);
+    setUser(null);
     setRetryCount((count) => count + 1);
   }
 
@@ -119,5 +133,7 @@ export default function AuthGuard({ children }: AuthGuardProps) {
     );
   }
 
-  return isAuthenticated ? children : null;
+  return user ? (
+    <AuthUserContext.Provider value={user}>{children}</AuthUserContext.Provider>
+  ) : null;
 }

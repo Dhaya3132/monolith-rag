@@ -22,6 +22,11 @@ const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'
 ).replace(/\/+$/, '');
 
+function getApiUrl(path: string): string {
+  const endpoint = path.startsWith('/') ? path : `/${path}`;
+  return `${API_BASE_URL}${endpoint}`;
+}
+
 function isJsonPayload(body: BodyInit | JsonPayload): body is JsonPayload {
   if (typeof body !== 'object' || body === null) {
     return false;
@@ -54,6 +59,27 @@ function getErrorMessage(
   return statusText || `Request failed with status ${status}`;
 }
 
+function parseResponseBody(
+  responseText: string,
+  contentType: string,
+  responseOk: boolean,
+  status: number,
+): unknown {
+  let responseBody: unknown = responseText || undefined;
+
+  if (responseText && contentType.includes('application/json')) {
+    try {
+      responseBody = JSON.parse(responseText) as unknown;
+    } catch {
+      if (responseOk) {
+        throw new ApiError('The server returned invalid JSON.', status);
+      }
+    }
+  }
+
+  return responseBody;
+}
+
 export async function apiFetch<T>(
   path: string,
   options: ApiFetchOptions = {},
@@ -84,8 +110,7 @@ export async function apiFetch<T>(
     requestBody = body;
   }
 
-  const endpoint = path.startsWith('/') ? path : `/${path}`;
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+  const response = await fetch(getApiUrl(path), {
     ...requestOptions,
     headers,
     body: requestBody,
@@ -93,17 +118,12 @@ export async function apiFetch<T>(
 
   const responseText = await response.text();
   const contentType = response.headers.get('content-type')?.toLowerCase() ?? '';
-  let responseBody: unknown = responseText || undefined;
-
-  if (responseText && contentType.includes('application/json')) {
-    try {
-      responseBody = JSON.parse(responseText) as unknown;
-    } catch {
-      if (response.ok) {
-        throw new ApiError('The server returned invalid JSON.', response.status);
-      }
-    }
-  }
+  const responseBody = parseResponseBody(
+    responseText,
+    contentType,
+    response.ok,
+    response.status,
+  );
 
   if (!response.ok) {
     if (response.status === 401) {
@@ -122,4 +142,73 @@ export async function apiFetch<T>(
   }
 
   return responseBody as T;
+}
+
+export function apiUpload<T>(
+  path: string,
+  formData: FormData,
+  onProgress: (percentage: number) => void,
+): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open('POST', getApiUrl(path));
+
+    const token = getToken();
+    if (token) {
+      request.setRequestHeader('Authorization', `Bearer ${token}`);
+    }
+
+    request.upload.addEventListener('progress', (event) => {
+      if (event.lengthComputable) {
+        onProgress(Math.round((event.loaded / event.total) * 100));
+      }
+    });
+
+    request.addEventListener('load', () => {
+      const contentType =
+        request.getResponseHeader('content-type')?.toLowerCase() ?? '';
+      const responseOk = request.status >= 200 && request.status < 300;
+      let responseBody: unknown;
+
+      try {
+        responseBody = parseResponseBody(
+          request.responseText,
+          contentType,
+          responseOk,
+          request.status,
+        );
+      } catch (error) {
+        reject(error);
+        return;
+      }
+
+      if (!responseOk) {
+        if (request.status === 401) {
+          clearToken();
+        }
+
+        reject(
+          new ApiError(
+            getErrorMessage(responseBody, request.statusText, request.status),
+            request.status,
+            responseBody,
+          ),
+        );
+        return;
+      }
+
+      onProgress(100);
+      resolve(responseBody as T);
+    });
+
+    request.addEventListener('error', () => {
+      reject(new Error('Network error while uploading the document.'));
+    });
+
+    request.addEventListener('abort', () => {
+      reject(new Error('The document upload was cancelled.'));
+    });
+
+    request.send(formData);
+  });
 }
