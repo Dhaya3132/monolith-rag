@@ -1,0 +1,14 @@
+node_modules/
+.next/
+*.tsbuildinfo
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# User uploads: never commit these
+api/uploads/
+
+# Personal recording notes
+DEMO_SCRIPT.md
