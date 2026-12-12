@@ -9,6 +9,7 @@ export default function DocumentPanel({
   compact = false,
   onDocumentsLoaded,
 }: DocumentPanelProps) {
+  
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
   const [refreshKey, setRefreshKey] = useState(0);
 

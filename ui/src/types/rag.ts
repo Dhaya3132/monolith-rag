@@ -7,7 +7,6 @@ export interface User {
   fullName: string | null;
   createdAt: string;
 }
-
 export interface AuthResponse {
   token: string;
   user: User;

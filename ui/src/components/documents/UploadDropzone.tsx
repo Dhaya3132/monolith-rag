@@ -11,7 +11,9 @@ export default function UploadDropzone({
   compact = false,
   onUploadComplete,
 }: UploadDropzoneProps) {
+
   const inputRef = useRef<HTMLInputElement>(null);
+
   const [file, setFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -20,6 +22,7 @@ export default function UploadDropzone({
   const [success, setSuccess] = useState<string | null>(null);
 
   function selectFile(selectedFile?: File) {
+    
     if (!selectedFile) {
       return;
     }

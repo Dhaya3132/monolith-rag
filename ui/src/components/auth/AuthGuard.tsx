@@ -18,7 +18,9 @@ export function useAuthUser(): User | null {
 }
 
 export default function AuthGuard({ children }: AuthGuardProps) {
+
   const router = useRouter();
+  
   const [isChecking, setIsChecking] = useState(true);
   const [user, setUser] = useState<User | null>(null);
   const [error, setError] = useState<string | null>(null);
