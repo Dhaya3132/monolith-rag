@@ -2,20 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import { apiFetch } from '../../lib/api';
-import type { ChatSession } from '../../types/rag';
-
-interface SessionSidebarProps {
-  activeSessionId: string | null;
-  isBusy: boolean;
-  refreshKey: number;
-  onNewChat: () => void;
-  onRefresh: () => void;
-  onSelectSession: (sessionId: string) => void;
-}
-
-interface SessionsResponse {
-  sessions: ChatSession[];
-}
+import type {
+  ChatSession,
+  SessionSidebarProps,
+  SessionsResponse,
+} from '../../types/rag';
 
 function getErrorMessage(error: unknown): string {
   return error instanceof Error

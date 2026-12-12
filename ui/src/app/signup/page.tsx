@@ -6,12 +6,7 @@ import { useRouter } from 'next/navigation';
 import AuthLayout from '../../components/auth/AuthLayout';
 import { apiFetch } from '../../lib/api';
 import { setToken } from '../../lib/auth';
-import type { User } from '../../types/rag';
-
-interface AuthResponse {
-  token: string;
-  user: User;
-}
+import type { AuthResponse } from '../../types/rag';
 
 export default function SignupPage() {
   const router = useRouter();

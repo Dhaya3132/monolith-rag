@@ -3,20 +3,7 @@
 import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { ApiError, apiFetch } from '../../lib/api';
-import type { Citation } from '../../types/rag';
-
-export interface ChatResponse {
-  sessionId: string;
-  answer: string;
-  citations: Citation[];
-}
-
-interface ChatComposerProps {
-  disabled?: boolean;
-  sessionId: string | null;
-  onBusyChange: (isBusy: boolean) => void;
-  onResponse: (question: string, response: ChatResponse) => void;
-}
+import type { ChatComposerProps, ChatResponse } from '../../types/rag';
 
 function getErrorMessage(error: unknown): string {
   return error instanceof Error
@@ -30,12 +17,14 @@ export default function ChatComposer({
   onBusyChange,
   onResponse,
 }: ChatComposerProps) {
+
   const router = useRouter();
   const [question, setQuestion] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    
     event.preventDefault();
     const trimmedQuestion = question.trim();
 

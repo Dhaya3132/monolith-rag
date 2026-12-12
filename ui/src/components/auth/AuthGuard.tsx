@@ -5,21 +5,16 @@ import {
   useContext,
   useEffect,
   useState,
-  type ReactNode,
 } from 'react';
 import { useRouter } from 'next/navigation';
 import { ApiError } from '../../lib/api';
 import { clearToken, fetchCurrentUser, getToken } from '../../lib/auth';
-import type { User } from '../../types/rag';
+import type { AuthGuardProps, User } from '../../types/rag';
 
 const AuthUserContext = createContext<User | null>(null);
 
 export function useAuthUser(): User | null {
   return useContext(AuthUserContext);
-}
-
-interface AuthGuardProps {
-  children: ReactNode;
 }
 
 export default function AuthGuard({ children }: AuthGuardProps) {

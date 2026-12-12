@@ -1,6 +1,11 @@
 import { Response } from 'express';
+
 import { z } from 'zod';
+
+// TYPES IMPORTS
 import { AuthenticatedRequest } from '../types';
+
+// SERVICE IMPORTS
 import {
   askDocumentChat,
   listChatSessions,
@@ -12,6 +17,7 @@ const chatSchema = z.object({
   sessionId: z.string().uuid().optional(),
 });
 
+// postChat
 export async function postChat(req: AuthenticatedRequest, res: Response): Promise<void> {
   if (!req.user) {
     res.status(401).json({ error: 'Unauthorized' });
@@ -43,6 +49,7 @@ export async function postChat(req: AuthenticatedRequest, res: Response): Promis
   }
 }
 
+// getSessions
 export async function getSessions(req: AuthenticatedRequest, res: Response): Promise<void> {
   if (!req.user) {
     res.status(401).json({ error: 'Unauthorized' });
@@ -53,6 +60,7 @@ export async function getSessions(req: AuthenticatedRequest, res: Response): Pro
   res.status(200).json({ sessions });
 }
 
+// getMessages
 export async function getMessages(req: AuthenticatedRequest, res: Response): Promise<void> {
   if (!req.user) {
     res.status(401).json({ error: 'Unauthorized' });

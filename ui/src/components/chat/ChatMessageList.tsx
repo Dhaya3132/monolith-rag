@@ -1,16 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import type { ChatMessage, Citation } from '../../types/rag';
-
-interface ChatMessageListProps {
-  hasDocuments: boolean | null;
-  isLoading: boolean;
-  messages: ChatMessage[];
-  error: string | null;
-  onRetry?: () => void;
-  onCitationSelect: (citation: Citation) => void;
-}
+import type { ChatMessageListProps } from '../../types/rag';
 
 export default function ChatMessageList({
   hasDocuments,

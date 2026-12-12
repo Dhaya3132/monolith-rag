@@ -1,11 +1,6 @@
 'use client';
 
-import type { Citation } from '../../types/rag';
-
-interface CitationDrawerProps {
-  citation: Citation | null;
-  onClear: () => void;
-}
+import type { CitationDrawerProps } from '../../types/rag';
 
 export default function CitationDrawer({
   citation,

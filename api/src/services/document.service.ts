@@ -1,13 +1,8 @@
 import * as documentRepository from '../repositories/document.repository';
 import { saveUploadedFile } from './storage.service';
 
-export interface CreateDocumentInput {
-  userId: string;
-  originalFilename: string;
-  mimeType: string;
-  fileSizeBytes: number;
-  buffer: Buffer;
-}
+// types
+import { CreateDocumentInput } from '../types';
 
 export async function createVersionedDocument(input: CreateDocumentInput) {
   

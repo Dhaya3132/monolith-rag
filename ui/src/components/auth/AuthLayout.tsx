@@ -1,11 +1,4 @@
-import type { ReactNode } from 'react';
-
-interface AuthLayoutProps {
-  title: string;
-  description: string;
-  children: ReactNode;
-  footer: ReactNode;
-}
+import type { AuthLayoutProps } from '../../types/rag';
 
 export default function AuthLayout({
   title,

@@ -4,23 +4,15 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiFetch } from '../../lib/api';
 import type {
   ChatMessage,
-  ChatSession,
+  ChatResponse,
   Citation,
-  DocumentItem,
+  DocumentsResponse,
+  SessionMessagesResponse,
 } from '../../types/rag';
 import CitationDrawer from './CitationDrawer';
-import ChatComposer, { type ChatResponse } from './ChatComposer';
+import ChatComposer from './ChatComposer';
 import ChatMessageList from './ChatMessageList';
 import SessionSidebar from './SessionSidebar';
-
-interface SessionMessagesResponse {
-  session: Pick<ChatSession, 'id' | 'title'>;
-  messages: ChatMessage[];
-}
-
-interface DocumentsResponse {
-  documents: DocumentItem[];
-}
 
 function getErrorMessage(error: unknown): string {
   return error instanceof Error

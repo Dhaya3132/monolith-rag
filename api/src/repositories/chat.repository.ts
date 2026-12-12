@@ -1,41 +1,52 @@
-import { GoogleGenAI } from '@google/genai';
+
+// AI
+import { ai } from '../ai/genai';
+
+// DB
 import { pool, withTransaction } from '../db/pool';
+
+// Config
 import { env } from '../config/env';
+
+// repo
 import { retrieveRelevantChunks } from './retrieval.repository';
-import { Citation } from '../types';
 
-const ai = new GoogleGenAI({ apiKey: env.geminiApiKey });
+// types
+import { AskChatInput, Citation } from '../types';
 
-export interface AskChatInput {
-  userId: string;
-  question: string;
-  sessionId?: string;
-}
-
+// askDocumentChat
 export async function askDocumentChat(input: AskChatInput) {
+
   const chunks = await retrieveRelevantChunks(input.userId, input.question, 5);
 
   const sessionId = await withTransaction(async (client) => {
+
     let activeSessionId = input.sessionId;
 
     if (activeSessionId) {
+
       const check = await client.query(
         'SELECT id FROM chat_sessions WHERE id = $1 AND user_id = $2',
         [activeSessionId, input.userId]
       );
+
       if (check.rows.length === 0) {
         throw new Error('SESSION_NOT_FOUND');
       }
+
     } else {
-      const title =
-        input.question.trim().slice(0, 60) || 'New Document Chat';
+
+      const title = input.question.trim().slice(0, 60) || 'New Document Chat';
+
       const created = await client.query(
         `INSERT INTO chat_sessions (user_id, title)
          VALUES ($1, $2)
          RETURNING id`,
         [input.userId, title]
       );
+
       activeSessionId = created.rows[0].id;
+
     }
 
     await client.query(
@@ -112,7 +123,9 @@ ${input.question}`;
   };
 }
 
+// listChatSessions
 export async function listChatSessions(userId: string) {
+
   const res = await pool.query(
     `SELECT id, title, created_at, updated_at
      FROM chat_sessions
@@ -120,14 +133,18 @@ export async function listChatSessions(userId: string) {
      ORDER BY updated_at DESC`,
     [userId]
   );
+
   return res.rows;
 }
 
+// getSessionMessages
 export async function getSessionMessages(userId: string, sessionId: string) {
+
   const sessionCheck = await pool.query(
     'SELECT id, title FROM chat_sessions WHERE id = $1 AND user_id = $2',
     [sessionId, userId]
   );
+  
   if (sessionCheck.rows.length === 0) {
     return null;
   }

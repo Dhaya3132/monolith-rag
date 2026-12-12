@@ -3,12 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import DocumentList from './DocumentList';
 import UploadDropzone from './UploadDropzone';
-import type { DocumentItem } from '../../types/rag';
-
-interface DocumentPanelProps {
-  compact?: boolean;
-  onDocumentsLoaded?: (documents: DocumentItem[]) => void;
-}
+import type { DocumentItem, DocumentPanelProps } from '../../types/rag';
 
 export default function DocumentPanel({
   compact = false,

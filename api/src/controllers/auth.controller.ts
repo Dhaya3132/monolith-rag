@@ -19,7 +19,7 @@ import { signupSchema } from '../schemas/auth/signup.schema';
 import { signToken } from '../utils/token/token';
 
 
-// signUp function
+// signUp
 export async function signup(req: Request, res: Response): Promise<void> {
 
   // INPUT VALIDATION
@@ -68,6 +68,7 @@ export async function signup(req: Request, res: Response): Promise<void> {
   }
 }
 
+// login
 export async function login(req: Request, res: Response): Promise<void> {
 
   const parsed = loginSchema.safeParse(req.body);
@@ -109,6 +110,7 @@ export async function login(req: Request, res: Response): Promise<void> {
   }
 }
 
+// getMe
 export async function getMe(req: AuthenticatedRequest, res: Response): Promise<void> {
   
   if (!req.user) {

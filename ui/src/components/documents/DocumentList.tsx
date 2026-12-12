@@ -2,19 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { apiFetch } from '../../lib/api';
-import type { DocumentItem } from '../../types/rag';
+import type {
+  DocumentItem,
+  DocumentListProps,
+  DocumentsResponse,
+} from '../../types/rag';
 import { StatusBadge, VersionBadge } from '../ui/StatusBadge';
-
-interface DocumentListProps {
-  compact?: boolean;
-  refreshKey: number;
-  onRefresh: () => void;
-  onDocumentsLoaded: (documents: DocumentItem[]) => void;
-}
-
-interface DocumentsResponse {
-  documents: DocumentItem[];
-}
 
 function formatFileSize(value: number | string): string {
   const bytes = Number(value);

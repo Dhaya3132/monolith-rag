@@ -2,16 +2,7 @@
 
 import { useRef, useState, type DragEvent, type KeyboardEvent } from 'react';
 import { apiUpload } from '../../lib/api';
-import type { DocumentItem } from '../../types/rag';
-
-interface UploadDropzoneProps {
-  compact?: boolean;
-  onUploadComplete: () => void;
-}
-
-interface UploadResponse {
-  document: DocumentItem;
-}
+import type { UploadDropzoneProps, UploadResponse } from '../../types/rag';
 
 const MAX_FILE_SIZE = 25 * 1024 * 1024;
 const ACCEPTED_EXTENSIONS = new Set(['pdf', 'txt']);

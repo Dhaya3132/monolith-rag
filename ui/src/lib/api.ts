@@ -1,11 +1,5 @@
 import { clearToken, getToken } from './token-storage';
-
-type JsonPayload = Record<string, unknown> | readonly unknown[];
-
-export interface ApiFetchOptions extends Omit<RequestInit, 'body'> {
-  auth?: boolean;
-  body?: BodyInit | JsonPayload | null;
-}
+import type { ApiFetchOptions, JsonPayload } from '../types/rag';
 
 export class ApiError extends Error {
   constructor(
@@ -23,11 +17,14 @@ const API_BASE_URL = (
 ).replace(/\/+$/, '');
 
 function getApiUrl(path: string): string {
+
   const endpoint = path.startsWith('/') ? path : `/${path}`;
   return `${API_BASE_URL}${endpoint}`;
+
 }
 
 function isJsonPayload(body: BodyInit | JsonPayload): body is JsonPayload {
+
   if (typeof body !== 'object' || body === null) {
     return false;
   }
@@ -45,6 +42,7 @@ function getErrorMessage(
   statusText: string,
   status: number,
 ): string {
+
   if (typeof body === 'object' && body !== null && 'error' in body) {
     const error = body.error;
     if (typeof error === 'string' && error.trim()) {
@@ -65,6 +63,7 @@ function parseResponseBody(
   responseOk: boolean,
   status: number,
 ): unknown {
+
   let responseBody: unknown = responseText || undefined;
 
   if (responseText && contentType.includes('application/json')) {
@@ -84,6 +83,7 @@ export async function apiFetch<T>(
   path: string,
   options: ApiFetchOptions = {},
 ): Promise<T> {
+
   const { auth = true, body, headers: initialHeaders, ...requestOptions } = options;
   const headers = new Headers(initialHeaders);
 
@@ -149,11 +149,14 @@ export function apiUpload<T>(
   formData: FormData,
   onProgress: (percentage: number) => void,
 ): Promise<T> {
+
   return new Promise<T>((resolve, reject) => {
+
     const request = new XMLHttpRequest();
     request.open('POST', getApiUrl(path));
 
     const token = getToken();
+
     if (token) {
       request.setRequestHeader('Authorization', `Bearer ${token}`);
     }
@@ -165,8 +168,8 @@ export function apiUpload<T>(
     });
 
     request.addEventListener('load', () => {
-      const contentType =
-        request.getResponseHeader('content-type')?.toLowerCase() ?? '';
+
+      const contentType = request.getResponseHeader('content-type')?.toLowerCase() ?? '';
       const responseOk = request.status >= 200 && request.status < 300;
       let responseBody: unknown;
 
@@ -183,6 +186,7 @@ export function apiUpload<T>(
       }
 
       if (!responseOk) {
+        
         if (request.status === 401) {
           clearToken();
         }
